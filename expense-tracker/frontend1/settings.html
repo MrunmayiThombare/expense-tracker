@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Settings</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ── PAGE SHELL ── */
+.settings-page { max-width: 900px; margin: 0 auto; padding-bottom: 60px; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 36px; padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.page-header-left h1 {
+  font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+  letter-spacing: -0.5px; margin-bottom: 6px;
+}
+.page-header-left p { color: rgba(255,255,255,0.45); font-size: 16px; }
+.page-breadcrumb {
+  font-size: 13px; color: rgba(255,255,255,0.3);
+  display: flex; align-items: center; gap: 6px;
+}
+.page-breadcrumb a { color: rgba(255,255,255,0.35); text-decoration: none; }
+.page-breadcrumb a:hover { color: #a855f7; }
+.page-breadcrumb i { font-size: 8px; }
+
+/* ── SECTION CARDS ── */
+.settings-section {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+}
+.settings-section:hover { border-color: rgba(168,85,247,0.2); }
+
+.section-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 22px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.section-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.si-purple { background: rgba(168,85,247,0.15); color: #a855f7; }
+.si-blue   { background: rgba(59,130,246,0.15);  color: #3b82f6; }
+.si-green  { background: rgba(16,185,129,0.15);  color: #10b981; }
+.si-gold   { background: rgba(245,158,11,0.15);  color: #f59e0b; }
+.si-red    { background: rgba(239,68,68,0.15);   color: #ef4444; }
+
+.section-header-text h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.section-header-text p  { font-size: 14px; color: rgba(255,255,255,0.4); }
+
+.section-body { padding: 26px 30px; }
+
+/* ── SETTINGS ROWS ── */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  gap: 20px;
+}
+.setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+.setting-row:first-child { padding-top: 0; }
+
+.setting-info { flex: 1; min-width: 0; }
+.setting-info .s-label { font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.88); margin-bottom: 3px; }
+.setting-info .s-desc  { font-size: 13px; color: rgba(255,255,255,0.38); line-height: 1.5; }
+
+.setting-control { flex-shrink: 0; }
+
+/* Styled select */
+.s-select {
+  appearance: none; -webkit-appearance: none;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #fff;
+  padding: 8px 36px 8px 14px;
+  border-radius: 10px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+  outline: none;
+  min-width: 130px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.s-select:hover  { border-color: rgba(168,85,247,0.4); background-color: rgba(168,85,247,0.08); }
+.s-select:focus  { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+.s-select option { background: #1a1a2e; color: #fff; }
+
+/* Styled input */
+.s-input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #fff; padding: 8px 14px;
+  border-radius: 10px; font-size: 13px;
+  outline: none; transition: all 0.18s;
+  width: 160px;
+}
+.s-input::placeholder { color: rgba(255,255,255,0.3); }
+.s-input:hover  { border-color: rgba(168,85,247,0.4); }
+.s-input:focus  { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+
+/* Toggle switch */
+.s-toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+.s-toggle input { opacity: 0; width: 0; height: 0; }
+.s-track {
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,0.1);
+  border-radius: 99px; cursor: pointer;
+  transition: 0.25s;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.s-track::before {
+  content: ''; position: absolute;
+  height: 18px; width: 18px;
+  left: 2px; top: 2px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 50%; transition: 0.25s;
+}
+.s-toggle input:checked + .s-track { background: #a855f7; border-color: #a855f7; box-shadow: 0 0 12px rgba(168,85,247,0.5); }
+.s-toggle input:checked + .s-track::before { transform: translateX(20px); background: white; }
+
+/* Danger zone */
+.danger-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; gap: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.danger-row:last-child { border-bottom: none; padding-bottom: 0; }
+.danger-row:first-child { padding-top: 0; }
+
+.danger-btn {
+  padding: 8px 18px; border-radius: 10px; border: none;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 7px;
+  transition: all 0.18s;
+}
+.danger-btn.red { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); }
+.danger-btn.red:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); transform: translateY(-1px); }
+.danger-btn.muted { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.1); }
+.danger-btn.muted:hover { background: rgba(255,255,255,0.09); color: #fff; transform: translateY(-1px); }
+
+/* Save bar */
+.save-bar {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: rgba(14,14,24,0.95);
+  border: 1px solid rgba(168,85,247,0.25);
+  border-radius: 14px; padding: 12px 20px;
+  display: flex; align-items: center; gap: 16px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  font-size: 13px; color: rgba(255,255,255,0.6);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 500;
+}
+.save-bar.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+.save-btn-bar {
+  padding: 8px 20px; border-radius: 9px; border: none;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  color: white; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.18s;
+  box-shadow: 0 4px 14px rgba(168,85,247,0.4);
+}
+.save-btn-bar:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(168,85,247,0.5); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.25);
+  color: #10b981; padding: 12px 20px;
+  border-radius: 12px; font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+  backdrop-filter: blur(16px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  transform: translateY(10px);
+  z-index: 600;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Animations */
+@keyframes fadeInUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+.settings-section { animation: fadeInUp 0.5s ease both; }
+.settings-section:nth-child(1) { animation-delay: 0.05s; }
+.settings-section:nth-child(2) { animation-delay: 0.10s; }
+.settings-section:nth-child(3) { animation-delay: 0.15s; }
+.settings-section:nth-child(4) { animation-delay: 0.20s; }
+.settings-section:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body data-page="settings">
+<div class="mesh-gradient"></div>
+
+<nav class="h-navbar">
+  <a href="home.html" class="hn-logo">
+    <div class="hn-bolt"><i class="fas fa-bolt" style="color:white"></i></div>
+    Nexus
+  </a>
+  <ul class="hn-links">
+    <li><a href="home.html"><i class="fas fa-home"></i> Home</a></li>
+    <li><a href="index.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+    <li><a href="transactions.html"><i class="fas fa-list"></i> Transactions</a></li>
+    <li><a href="settings.html" class="active"><i class="fas fa-cog"></i> Settings</a></li>
+    <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
+  </ul>
+  <div class="hn-right"></div>
+</nav>
+
+<div class="app-shell">
+<main class="content">
+<div class="settings-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Settings</h1>
+      <p>Manage your preferences, notifications, and account security</p>
+    </div>
+    <div class="page-breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <!-- PREFERENCES -->
+  <div class="settings-section">
+    <div class="section-header">
+      <div class="section-icon si-purple"><i class="fas fa-sliders-h"></i></div>
+      <div class="section-header-text">
+        <h3>Preferences</h3>
+        <p>Customize how Nexus displays your financial data</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Currency</div>
+          <div class="s-desc">Choose your default currency for all transactions and balances</div>
+        </div>
+        <div class="setting-control">
+          <select class="s-select" id="currencySelect" onchange="onPrefChange()">
+            <option value="INR">₹ Indian Rupee</option>
+            <option value="USD">$ US Dollar</option>
+            <option value="EUR">€ Euro</option>
+            <option value="GBP">£ British Pound</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Monthly Budget</div>
+          <div class="s-desc">Set a spending limit to track against each month</div>
+        </div>
+        <div class="setting-control">
+          <input class="s-input" type="number" id="monthlyBudget" placeholder="e.g. 20000" oninput="onPrefChange()">
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Date Format</div>
+          <div class="s-desc">How dates are displayed across the app</div>
+        </div>
+        <div class="setting-control">
+          <select class="s-select" id="dateFormat" onchange="onPrefChange()">
+            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Default View</div>
+          <div class="s-desc">Page shown after login</div>
+        </div>
+        <div class="setting-control">
+          <select class="s-select" id="defaultView" onchange="onPrefChange()">
+            <option value="dashboard">Dashboard</option>
+            <option value="transactions">Transactions</option>
+            <option value="profile">Profile</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPEARANCE -->
+  <div class="settings-section">
+    <div class="section-header">
+      <div class="section-icon si-blue"><i class="fas fa-palette"></i></div>
+      <div class="section-header-text">
+        <h3>Appearance</h3>
+        <p>Adjust the look and feel of your workspace</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Show Currency Symbol</div>
+          <div class="s-desc">Display the currency symbol next to all amounts</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="showSymbol" checked onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Animated Charts</div>
+          <div class="s-desc">Enable smooth animations on dashboard charts</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="animCharts" checked onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="settings-section">
+    <div class="section-header">
+      <div class="section-icon si-green"><i class="fas fa-bell"></i></div>
+      <div class="section-header-text">
+        <h3>Notifications</h3>
+        <p>Control when and how Nexus alerts you</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Daily Reminder</div>
+          <div class="s-desc">Get a daily nudge to log your transactions</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="dailyReminder" onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Weekly Summary</div>
+          <div class="s-desc">Receive a weekly breakdown of your spending patterns</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="weeklySummary" checked onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Budget Limit Alert</div>
+          <div class="s-desc">Notify when you're close to your monthly budget ceiling</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="budgetAlert" checked onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="s-label">Large Transaction Alert</div>
+          <div class="s-desc">Flag individual transactions above your set threshold</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="largeAlert" onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA & PRIVACY -->
+  <div class="settings-section">
+    <div class="section-header">
+      <div class="section-icon si-gold"><i class="fas fa-database"></i></div>
+      <div class="section-header-text">
+        <h3>Data &amp; Privacy</h3>
+        <p>Manage your data exports and privacy settings</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="danger-row">
+        <div class="setting-info">
+          <div class="s-label">Auto-backup</div>
+          <div class="s-desc">Automatically sync data to Firebase on every change</div>
+        </div>
+        <div class="setting-control">
+          <label class="s-toggle"><input type="checkbox" id="autoBackup" checked onchange="onPrefChange()"><span class="s-track"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DANGER ZONE -->
+  <div class="settings-section" style="border-color:rgba(239,68,68,0.15);">
+    <div class="section-header" style="border-bottom-color:rgba(239,68,68,0.1);">
+      <div class="section-icon si-red"><i class="fas fa-exclamation-triangle"></i></div>
+      <div class="section-header-text">
+        <h3>Danger Zone</h3>
+        <p>Irreversible actions — proceed with caution</p>
+      </div>
+    </div>
+    
+    <div class="section-body">
+      <div class="danger-row">
+        <div class="setting-info">
+          <div class="s-label">Clear All Transactions</div>
+          <div class="s-desc">Permanently delete every transaction in your ledger</div>
+        </div>
+        <button class="danger-btn red" onclick="confirm('Delete all transactions? This cannot be undone.') && showToast('All transactions cleared.', true)">
+          <i class="fas fa-trash-alt"></i> Clear Data
+        </button>
+      </div>
+      <div class="danger-row">
+        <div class="setting-info">
+          <div class="s-label">Delete Account</div>
+          <div class="s-desc">Permanently remove your account and all associated data</div>
+        </div>
+        <button class="danger-btn red" onclick="confirm('Delete your account permanently? This cannot be undone.')">
+          <i class="fas fa-user-times"></i> Delete Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.settings-page -->
+</main>
+</div>
+
+<!-- FLOATING SAVE BAR -->
+<div class="save-bar" id="saveBar">
+  <i class="fas fa-circle" style="color:#f59e0b;font-size:8px"></i>
+  Unsaved changes
+  <button class="save-btn-bar" onclick="saveSettings()">Save Changes</button>
+  <button style="background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;font-size:18px;line-height:1;padding:0 4px;" onclick="discardSettings()">×</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">Saved!</span>
+</div>
+
+<script>
+// Load saved prefs
+(function() {
+  const saved = localStorage.getItem("nexus-currency") || "INR";
+  const sel = document.getElementById("currencySelect");
+  if (sel) sel.value = saved;
+  const budget = localStorage.getItem("nexus-budget") || "";
+  const budgetEl = document.getElementById("monthlyBudget");
+  if (budgetEl) budgetEl.value = budget;
+})();
+
+let hasChanges = false;
+
+function onPrefChange() {
+  hasChanges = true;
+  document.getElementById("saveBar").classList.add("visible");
+}
+
+function saveSettings() {
+  const currency = document.getElementById("currencySelect").value;
+  localStorage.setItem("nexus-currency", currency);
+  const budget = document.getElementById("monthlyBudget").value;
+  if (budget) localStorage.setItem("nexus-budget", budget);
+  hasChanges = false;
+  document.getElementById("saveBar").classList.remove("visible");
+  showToast("Settings saved successfully");
+}
+
+function discardSettings() {
+  hasChanges = false;
+  document.getElementById("saveBar").classList.remove("visible");
+}
+
+function showToast(msg, isDanger) {
+  const t = document.getElementById("toast");
+  const m = document.getElementById("toastMsg");
+  m.textContent = msg;
+  if (isDanger) {
+    t.style.background = "rgba(239,68,68,0.12)";
+    t.style.borderColor = "rgba(239,68,68,0.25)";
+    t.style.color = "#ef4444";
+  } else {
+    t.style.background = "rgba(16,185,129,0.12)";
+    t.style.borderColor = "rgba(16,185,129,0.25)";
+    t.style.color = "#10b981";
+  }
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+</script>
+</body>
+</html>

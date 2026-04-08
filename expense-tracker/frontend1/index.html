@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus — Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+        --bg:      #08080f;
+        --s1:      #0f0f1c;
+        --s2:      #141425;
+        --border:  rgba(255,255,255,0.075);
+        --border2: rgba(255,255,255,0.045);
+        --text:    #edeaf6;
+        --muted:   rgba(237,234,246,0.5);
+        --faint:   rgba(237,234,246,0.26);
+        --purple:  #a78bfa;
+        --purple2: #7c3aed;
+        --green:   #34d399;
+        --red:     #f87171;
+        --gold:    #fbbf24;
+        --blue:    #60a5fa;
+        --pink:    #f472b6;
+        --serif:   'Instrument Serif', Georgia, serif;
+        --sans:    'DM Sans', sans-serif;
+        --mono:    'DM Mono', monospace;
+        --r:       18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); overflow-x: hidden; }
+
+    /* subtle dot grid */
+    body::before {
+        content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-image: radial-gradient(circle, rgba(255,255,255,0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+
+    .ambient {
+        position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background:
+            radial-gradient(ellipse 70% 50% at 8% -8%,  rgba(124,58,237,0.16) 0, transparent 55%),
+            radial-gradient(ellipse 55% 45% at 95% 110%, rgba(52,211,153,0.1)  0, transparent 50%),
+            radial-gradient(ellipse 40% 30% at 55% 55%,  rgba(96,165,250,0.05) 0, transparent 60%);
+    }
+
+    /* ── LAYOUT ── */
+    .app-shell { padding-top: 64px; }
+    .side-nav, #sidebar { display: none !important; }
+    .content { padding: 40px 52px 70px; position: relative; z-index: 1; }
+    .dash { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+    /* ── CARD BASE ── */
+    .card {
+        background: var(--s1);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .card:hover {
+        border-color: rgba(167,139,250,0.22);
+        box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+    }
+
+    /* ── TOP BAR ── */
+    .top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .page-eyebrow {
+        font-size: 13px; font-weight: 700; letter-spacing: 3px;
+        text-transform: uppercase; color: var(--purple); opacity: 0.8;
+        display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    }
+    .page-eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--purple); opacity: 0.5; }
+    .page-title { font-family: var(--serif); font-size: 48px; font-weight: 400; letter-spacing: -0.5px; line-height: 1.1; }
+    .page-title em { font-style: italic; color: var(--purple); }
+    .page-sub { font-size: 16px; color: var(--muted); margin-top: 8px; }
+
+    .top-bar-actions { display: flex; gap: 12px; }
+    .btn-action {
+        display: flex; align-items: center; gap: 8px;
+        padding: 11px 22px; border-radius: 11px; border: 1px solid;
+        font-family: var(--sans); font-size: 15px; font-weight: 600; cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-action i { font-size: 12px; }
+    .btn-action.inc { color: var(--green); border-color: rgba(52,211,153,0.25); background: rgba(52,211,153,0.08); }
+    .btn-action.inc:hover { background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.42); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(52,211,153,0.15); }
+    .btn-action.exp { color: var(--red); border-color: rgba(248,113,113,0.25); background: rgba(248,113,113,0.08); }
+    .btn-action.exp:hover { background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.42); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(248,113,113,0.15); }
+
+    /* ── KPI STRIP ── */
+    .kpi-strip {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 0; background: var(--border);
+        border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+    }
+    .kpi {
+        background: var(--s1); padding: 30px 32px;
+        position: relative; overflow: hidden;
+        transition: background 0.2s; cursor: default;
+    }
+    .kpi:hover { background: var(--s2); }
+    .kpi::after {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+        opacity: 0; transition: opacity 0.25s;
+    }
+    .kpi:hover::after { opacity: 1; }
+    .kpi.kpi-bal::after { background: linear-gradient(90deg, transparent, var(--purple), transparent); }
+    .kpi.kpi-inc::after { background: linear-gradient(90deg, transparent, var(--green),  transparent); }
+    .kpi.kpi-exp::after { background: linear-gradient(90deg, transparent, var(--red),    transparent); }
+
+    .kpi-blob { position: absolute; width: 180px; height: 180px; border-radius: 50%; filter: blur(60px); bottom: -60px; right: -40px; opacity: 0.09; pointer-events: none; }
+    .kpi-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .kpi-label { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--faint); }
+    .kpi-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .ki-p { background: rgba(167,139,250,0.12); color: var(--purple); }
+    .ki-g { background: rgba(52,211,153,0.12);  color: var(--green); }
+    .ki-r { background: rgba(248,113,113,0.12); color: var(--red); }
+    .kpi-value { font-family: var(--mono); font-size: 42px; font-weight: 500; letter-spacing: -1.5px; line-height: 1; margin-bottom: 12px; }
+    .kpi-bal .kpi-value { color: var(--purple); }
+    .kpi-inc .kpi-value { color: var(--green); }
+    .kpi-exp .kpi-value { color: var(--red); }
+    .kpi-sub { font-size: 15px; color: var(--faint); }
+
+    /* ── MAIN BENTO (3-col) ── */
+    .bento { display: grid; grid-template-columns: 370px 1fr 370px; gap: 24px; }
+
+    /* ── BALANCE CARD ── */
+    .balance-card {
+        background: var(--s1); border: 1px solid var(--border);
+        border-radius: var(--r); padding: 30px 28px;
+        position: relative; overflow: hidden; transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .balance-card:hover { border-color: rgba(167,139,250,0.24); box-shadow: 0 8px 40px rgba(0,0,0,0.35); }
+    .bc-glow {
+        position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse 90% 70% at -5% -5%, rgba(124,58,237,0.18) 0, transparent 65%);
+    }
+    .bc-label { font-size: 14px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--faint); margin-bottom: 14px; position: relative; }
+    .bc-value { font-family: var(--mono); font-size: 54px; font-weight: 500; color: var(--text); letter-spacing: -2.5px; line-height: 1; margin-bottom: 12px; position: relative; }
+    .bc-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 7px 16px; border-radius: 99px; font-size: 14px; font-weight: 600;
+        margin-bottom: 26px; position: relative;
+    }
+    .bc-badge.ok  { background: rgba(52,211,153,0.1);  color: var(--green); border: 1px solid rgba(52,211,153,0.22); }
+    .bc-badge.warn{ background: rgba(248,113,113,0.1); color: var(--red);   border: 1px solid rgba(248,113,113,0.22); }
+
+    .bc-btn-row { display: flex; gap: 10px; margin-bottom: 26px; position: relative; }
+    .bc-btn {
+        flex: 1; padding: 14px; border-radius: 12px; border: none;
+        font-family: var(--sans); font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .bc-btn.primary { background: linear-gradient(135deg, var(--purple2), var(--purple)); color: white; box-shadow: 0 4px 20px rgba(124,58,237,0.35); }
+    .bc-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,58,237,0.48); }
+    .bc-btn.ghost { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); }
+    .bc-btn.ghost:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+    .bc-divider { height: 1px; background: var(--border2); margin-bottom: 20px; }
+    .bc-rows { display: flex; flex-direction: column; gap: 0; }
+    .bc-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border2); }
+    .bc-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .bc-row-label { font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .bc-row-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .bc-row-val { font-family: var(--mono); font-size: 16px; font-weight: 500; }
+
+    .spend-section { margin-top: 20px; }
+    .spend-labels { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--faint); margin-bottom: 8px; }
+    .spend-track { height: 7px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
+    .spend-fill {
+        height: 100%; border-radius: 99px;
+        background: linear-gradient(90deg, var(--purple2), var(--purple));
+        box-shadow: 0 0 10px rgba(124,58,237,0.45);
+        transition: width 0.9s cubic-bezier(0.16,1,0.3,1); width: 0%;
+    }
+
+    /* ── TREND CARD ── */
+    .trend-card {
+        background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
+        padding: 26px 28px; transition: border-color 0.25s, box-shadow 0.25s;
+        display: flex; flex-direction: column;
+    }
+    .trend-card:hover { border-color: rgba(167,139,250,0.2); box-shadow: 0 8px 40px rgba(0,0,0,0.35); }
+    .cc-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; flex-shrink: 0; }
+    .cc-left {}
+    .cc-title { font-family: var(--serif); font-size: 23px; margin-bottom: 5px; }
+    .cc-sub   { font-size: 15px; color: var(--muted); }
+    .cc-pill {
+        font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+        padding: 5px 12px; border-radius: 99px; text-transform: uppercase;
+        background: rgba(167,139,250,0.08); color: rgba(167,139,250,0.8);
+        border: 1px solid rgba(167,139,250,0.15); flex-shrink: 0;
+    }
+    .chart-area { flex: 1; min-height: 240px; position: relative; }
+
+    /* ── RECENT CARD ── */
+    .recent-card {
+        background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
+        overflow: hidden; transition: border-color 0.25s, box-shadow 0.25s;
+        display: flex; flex-direction: column;
+    }
+    .recent-card:hover { border-color: rgba(167,139,250,0.2); box-shadow: 0 8px 40px rgba(0,0,0,0.35); }
+    .rc-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 22px 24px 18px; border-bottom: 1px solid var(--border2); flex-shrink: 0;
+    }
+    .rc-head h3 { font-family: var(--serif); font-size: 23px; margin-bottom: 4px; }
+    .rc-head p  { font-size: 15px; color: var(--muted); }
+    .rc-link {
+        font-size: 13.5px; color: rgba(167,139,250,0.8); text-decoration: none;
+        display: flex; align-items: center; gap: 5px; padding: 5px 12px;
+        border-radius: 8px; border: 1px solid rgba(167,139,250,0.15);
+        background: rgba(167,139,250,0.07); transition: all 0.18s; flex-shrink: 0;
+    }
+    .rc-link:hover { background: rgba(167,139,250,0.14); color: var(--purple); }
+    .rc-list { flex: 1; overflow-y: auto; }
+    .rc-list::-webkit-scrollbar { width: 4px; }
+    .rc-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 99px; }
+
+    /* script.js injects into #tableBody */
+    #tableBody tr td { padding: 14px 26px; font-size: 15px; border-bottom: 1px solid var(--border2); vertical-align: middle; }
+    #tableBody tr:last-child td { border-bottom: none; }
+    #tableBody tr:hover td { background: rgba(255,255,255,0.025); }
+    #tableBody .tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 13px; border-radius: 7px; font-size: 14px; font-weight: 600; }
+    #tableBody .tag.income   { background: rgba(52,211,153,0.1);  color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+    #tableBody .tag.expense  { background: rgba(167,139,250,0.1); color: var(--purple);border: 1px solid rgba(167,139,250,0.2); }
+    #tableBody .tag.food     { background: rgba(251,191,36,0.1);  color: var(--gold);  border: 1px solid rgba(251,191,36,0.2); }
+    #tableBody .tag.travel   { background: rgba(96,165,250,0.1);  color: var(--blue);  border: 1px solid rgba(96,165,250,0.2); }
+    #tableBody .tag.bills    { background: rgba(248,113,113,0.1); color: var(--red);   border: 1px solid rgba(248,113,113,0.2); }
+    #tableBody .tag.shopping { background: rgba(244,114,182,0.1); color: var(--pink);  border: 1px solid rgba(244,114,182,0.2); }
+    #tableBody .amt.income   { font-family: var(--mono); color: var(--green); font-size: 16px; font-weight: 500; }
+    #tableBody .amt.expense  { font-family: var(--mono); color: var(--red);   font-size: 16px; font-weight: 500; }
+    #tableBody .fa-trash { cursor: pointer; color: rgba(248,113,113,0.3); font-size: 13px; transition: color 0.15s; }
+    #tableBody .fa-trash:hover { color: var(--red); }
+
+    .empty-row td { text-align: center; padding: 52px 20px; }
+    .empty-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .empty-icon { width: 56px; height: 56px; border-radius: 14px; background: rgba(167,139,250,0.07); border: 1px solid rgba(167,139,250,0.12); display: flex; align-items: center; justify-content: center; font-size: 22px; color: rgba(167,139,250,0.3); }
+    .empty-title { font-family: var(--serif); font-size: 18px; color: rgba(255,255,255,0.35); }
+    .empty-sub   { font-size: 14.5px; color: var(--faint); }
+
+    /* ── BOTTOM BENTO ── */
+    .bottom-bento { display: grid; grid-template-columns: 1.2fr 1fr 370px; gap: 24px; }
+
+    /* ── GOALS ── */
+    .goals-card {
+        background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
+        overflow: hidden; transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .goals-card:hover { border-color: rgba(167,139,250,0.2); box-shadow: 0 8px 40px rgba(0,0,0,0.35); }
+    .section-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 24px 28px 20px; border-bottom: 1px solid var(--border2);
+    }
+    .section-head h3 { font-family: var(--serif); font-size: 23px; margin-bottom: 5px; }
+    .section-head p  { font-size: 15px; color: var(--muted); }
+    .icon-btn {
+        width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+        color: var(--muted); text-decoration: none; font-size: 13px; transition: all 0.18s; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: rgba(167,139,250,0.12); color: var(--purple); border-color: rgba(167,139,250,0.25); }
+
+    .goal-row { display: flex; align-items: center; gap: 16px; padding: 18px 28px; border-bottom: 1px solid var(--border2); transition: background 0.15s; }
+    .goal-row:last-child { border-bottom: none; }
+    .goal-row:hover { background: rgba(255,255,255,0.025); }
+    .goal-ring { flex-shrink: 0; position: relative; width: 54px; height: 54px; }
+    .goal-ring svg { transform: rotate(-90deg); }
+    .goal-ring .ring-bg  { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 4; }
+    .goal-ring .ring-val { fill: none; stroke-width: 4; stroke-linecap: round; }
+    .goal-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; font-family: var(--mono); }
+    .goal-info { flex: 1; min-width: 0; }
+    .goal-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-deadline { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .goal-amounts { text-align: right; flex-shrink: 0; }
+    .goal-saved  { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text); }
+    .goal-target { font-size: 13.5px; color: var(--faint); margin-top: 3px; }
+
+    /* ── DONUT CARD ── */
+    .donut-card {
+        background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
+        padding: 26px 28px; transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .donut-card:hover { border-color: rgba(167,139,250,0.2); box-shadow: 0 8px 40px rgba(0,0,0,0.35); }
+    .donut-wrap { height: 210px; position: relative; margin: 14px 0; }
+    .donut-legend { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .dl-row { display: flex; align-items: center; justify-content: space-between; }
+    .dl-left { display: flex; align-items: center; gap: 10px; font-size: 15.5px; color: var(--muted); }
+    .dl-dot  { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dl-val  { font-family: var(--mono); font-size: 16px; font-weight: 500; }
+
+    /* ── STATS CARD ── */
+    .stats-card {
+        background: var(--s1); border: 1px solid var(--border); border-radius: var(--r);
+        padding: 28px 28px; transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .stats-card:hover { border-color: rgba(167,139,250,0.2); box-shadow: 0 8px 40px rgba(0,0,0,0.35); }
+    .sc-title { font-family: var(--serif); font-size: 23px; margin-bottom: 22px; }
+
+    .qs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 26px; }
+    .qs-tile { background: var(--s2); border: 1px solid var(--border2); border-radius: 13px; padding: 18px 20px; transition: border-color 0.18s; }
+    .qs-tile:hover { border-color: rgba(167,139,250,0.18); }
+    .qs-label { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+    .qs-value { font-family: var(--mono); font-size: 24px; font-weight: 500; }
+    .qs-value.green { color: var(--green); }
+    .qs-value.red   { color: var(--red); }
+    .qs-value.gold  { color: var(--gold); }
+    .qs-value.purple{ color: var(--purple); }
+
+    .cat-bars { display: flex; flex-direction: column; gap: 16px; }
+    .cat-bar-row {}
+    .cat-bar-top { display: flex; justify-content: space-between; font-size: 14.5px; margin-bottom: 9px; }
+    .cat-bar-label { color: var(--muted); display: flex; align-items: center; gap: 7px; }
+    .cat-bar-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .cat-bar-pct { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+    .cat-track { height: 7px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+    .cat-fill  { height: 100%; border-radius: 99px; transition: width 0.9s cubic-bezier(0.16,1,0.3,1); }
+
+    /* ── MODALS ── */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; z-index: 4000; }
+    .modal-backdrop.hidden { display: none !important; }
+    .modal-card {
+        width: 420px; max-width: calc(100vw - 32px);
+        background: #0d0d1b; border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 22px; padding: 32px;
+        box-shadow: 0 40px 90px rgba(0,0,0,0.88), inset 0 1px 0 rgba(255,255,255,0.06);
+        animation: popIn 0.28s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes popIn { from { transform: scale(0.93) translateY(16px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+    .modal-top { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .modal-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .mi-g { background: rgba(52,211,153,0.12); color: var(--green); }
+    .mi-r { background: rgba(248,113,113,0.12); color: var(--red); }
+    .modal-top h3 { font-family: var(--serif); font-size: 22px; }
+    .modal-top p  { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+    .modal-close { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--faint); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .modal-close:hover { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.28); }
+    .modal-div { height: 1px; background: var(--border); margin: 0 0 22px; }
+    .modal-field { margin-bottom: 16px; }
+    .modal-label { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+    .modal-input, .modal-select { width: 100%; padding: 13px 16px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04); color: var(--text); font-family: var(--sans); font-size: 15.5px; outline: none; transition: all 0.18s; }
+    .modal-input::placeholder { color: rgba(255,255,255,0.2); }
+    .modal-input:focus, .modal-select:focus { border-color: rgba(167,139,250,0.45); box-shadow: 0 0 0 3px rgba(167,139,250,0.1); }
+    .modal-select option { background: #1a1a2e; }
+    .modal-submit { width: 100%; padding: 14px; border-radius: 12px; border: none; font-family: var(--sans); font-size: 15.5px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.2s; letter-spacing: 0.2px; }
+    .modal-submit.green { background: linear-gradient(135deg,#059669,#10b981); color: white; box-shadow: 0 4px 20px rgba(16,185,129,0.28); }
+    .modal-submit.green:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(16,185,129,0.38); }
+    .modal-submit.red   { background: linear-gradient(135deg,#dc2626,#ef4444); color: white; box-shadow: 0 4px 20px rgba(239,68,68,0.28); }
+    .modal-submit.red:hover   { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(239,68,68,0.38); }
+    .modal-cancel { display: block; width: 100%; padding: 11px; background: transparent; border: none; color: var(--faint); font-size: 15px; cursor: pointer; margin-top: 8px; transition: color 0.15s; }
+    .modal-cancel:hover { color: var(--muted); }
+
+    /* ── GOAL ACTION BUTTONS ── */
+    .goal-actions { display: flex; gap: 6px; flex-shrink: 0; opacity: 0; transition: opacity 0.18s; }
+    .goal-row:hover .goal-actions { opacity: 1; }
+    .goal-act-btn {
+        width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+        background: rgba(255,255,255,0.04); color: var(--faint); cursor: pointer;
+        font-size: 11px; display: flex; align-items: center; justify-content: center;
+        transition: all 0.15s;
+    }
+    .goal-act-btn:hover { background: rgba(167,139,250,0.12); color: var(--purple); border-color: rgba(167,139,250,0.28); }
+    .goal-act-btn.del:hover { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.28); }
+
+    /* ── GOAL MODAL ── */
+    .gm-color-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .gm-color-label { font-size: 12.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+    .top-bar      { animation: fadeUp 0.45s 0.02s ease both; }
+    .kpi-strip    { animation: fadeUp 0.45s 0.08s ease both; }
+    .bento        { animation: fadeUp 0.45s 0.14s ease both; }
+    .bottom-bento { animation: fadeUp 0.45s 0.20s ease both; }
+
+    @media(max-width:1280px){
+        .bento { grid-template-columns: 360px 1fr; }
+        .recent-card { grid-column: 1 / -1; }
+        .bottom-bento { grid-template-columns: 1fr 1fr; }
+        .stats-card { grid-column: 1 / -1; }
+    }
+    @media(max-width:760px){
+        .content { padding: 18px 16px 48px; }
+        .kpi-strip { grid-template-columns: 1fr; }
+        .bento, .bottom-bento { grid-template-columns: 1fr; }
+    }
+    </style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<nav class="h-navbar">
+    <a href="home.html" class="hn-logo">
+        <div class="hn-bolt"><i class="fas fa-bolt" style="color:white"></i></div>
+        Nexus
+    </a>
+    <ul class="hn-links">
+        <li><a href="home.html"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="index.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="transactions.html"><i class="fas fa-list"></i> Transactions</a></li>
+        <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
+    </ul>
+    <div class="hn-right"></div>
+</nav>
+
+<div class="app-shell">
+<main class="content">
+<div class="dash">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <div class="page-eyebrow">Financial Overview</div>
+            <div class="page-title">Your <em>Money,</em> at a Glance</div>
+            <div class="page-sub" id="headerDate"></div>
+        </div>
+        <div class="top-bar-actions">
+            <button class="btn-action inc" onclick="uiToggle('uiInc')"><i class="fas fa-plus"></i> Add Income</button>
+            <button class="btn-action exp" onclick="uiToggle('uiExp')"><i class="fas fa-minus"></i> Add Expense</button>
+        </div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+        <div class="kpi kpi-bal">
+            <div class="kpi-blob" style="background:var(--purple)"></div>
+            <div class="kpi-header">
+                <div class="kpi-label">Net Balance</div>
+                <div class="kpi-icon ki-p"><i class="fas fa-wallet"></i></div>
+            </div>
+            <div class="kpi-value" id="balance">₹0</div>
+            <div class="kpi-sub">Current account standing</div>
+        </div>
+        <div class="kpi kpi-inc">
+            <div class="kpi-blob" style="background:var(--green)"></div>
+            <div class="kpi-header">
+                <div class="kpi-label">Total Income</div>
+                <div class="kpi-icon ki-g"><i class="fas fa-arrow-up"></i></div>
+            </div>
+            <div class="kpi-value" id="totalIncome">₹0</div>
+            <div class="kpi-sub">All credited deposits</div>
+        </div>
+        <div class="kpi kpi-exp">
+            <div class="kpi-blob" style="background:var(--red)"></div>
+            <div class="kpi-header">
+                <div class="kpi-label">Total Expenses</div>
+                <div class="kpi-icon ki-r"><i class="fas fa-arrow-down"></i></div>
+            </div>
+            <div class="kpi-value" id="totalExpense">₹0</div>
+            <div class="kpi-sub">All debited spending</div>
+        </div>
+    </div>
+
+    <!-- MAIN BENTO -->
+    <div class="bento">
+
+        <!-- BALANCE CARD -->
+        <div class="balance-card">
+            <div class="bc-glow"></div>
+            <div class="bc-label">Main Balance</div>
+            <div class="bc-value" id="bcBalance">₹0</div>
+            <div class="bc-badge ok" id="bcBadge"><i class="fas fa-circle" style="font-size:7px"></i> Active Account</div>
+            <div class="bc-btn-row">
+                <button class="bc-btn primary" onclick="uiToggle('uiInc')"><i class="fas fa-plus"></i> Deposit</button>
+                <button class="bc-btn ghost" onclick="uiToggle('uiExp')"><i class="fas fa-minus"></i> Spend</button>
+            </div>
+            <div class="bc-divider"></div>
+            <div class="bc-rows">
+                <div class="bc-row">
+                    <span class="bc-row-label"><span class="bc-row-dot" style="background:var(--green)"></span>Total Credited</span>
+                    <span class="bc-row-val" style="color:var(--green)" id="bcInc">₹0</span>
+                </div>
+                <div class="bc-row">
+                    <span class="bc-row-label"><span class="bc-row-dot" style="background:var(--red)"></span>Total Debited</span>
+                    <span class="bc-row-val" style="color:var(--red)" id="bcExp">₹0</span>
+                </div>
+                <div class="bc-row">
+                    <span class="bc-row-label"><span class="bc-row-dot" style="background:var(--purple)"></span>Transactions</span>
+                    <span class="bc-row-val" id="bcCount">0</span>
+                </div>
+            </div>
+            <div class="spend-section">
+                <div class="spend-labels">
+                    <span>Spending rate</span>
+                    <span id="bcSpendPct" style="font-family:var(--mono);font-weight:600">0%</span>
+                </div>
+                <div class="spend-track"><div class="spend-fill" id="bcSpendFill"></div></div>
+            </div>
+        </div>
+
+        <!-- TREND CHART -->
+        <div class="trend-card">
+            <div class="cc-head">
+                <div class="cc-left">
+                    <div class="cc-title">Transactions Overview</div>
+                    <div class="cc-sub">Net cash flow movement over time</div>
+                </div>
+                <span class="cc-pill">7-day</span>
+            </div>
+            <div class="chart-area">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- RECENT TRANSACTIONS -->
+        <div class="recent-card">
+            <div class="rc-head">
+                <div>
+                    <h3>Recent Transactions</h3>
+                    <p>Latest ledger activity</p>
+                </div>
+                <a href="transactions.html" class="rc-link">View all <i class="fas fa-arrow-right" style="font-size:10px"></i></a>
+            </div>
+            <div class="rc-list">
+                <table style="width:100%;border-collapse:collapse">
+                    <tbody id="tableBody">
+                        <tr class="empty-row">
+                            <td colspan="4">
+                                <div class="empty-inner">
+                                    <div class="empty-icon"><i class="fas fa-receipt"></i></div>
+                                    <div class="empty-title">No transactions yet</div>
+                                    <div class="empty-sub">Add your first entry above</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div><!-- /.bento -->
+
+    <!-- BOTTOM BENTO -->
+    <div class="bottom-bento">
+
+        <!-- FINANCIAL GOALS -->
+        <div class="goals-card">
+            <div class="section-head">
+                <div>
+                    <h3>Financial Goals</h3>
+                    <p>Track your savings targets</p>
+                </div>
+                <button class="icon-btn" onclick="openAddGoal()" title="Add new goal" style="width:auto;padding:0 14px;gap:6px;font-size:13px;color:var(--purple);border-color:rgba(167,139,250,0.25);background:rgba(167,139,250,0.07);">
+                    <i class="fas fa-plus" style="font-size:11px"></i> Add Goal
+                </button>
+            </div>
+            <div id="goalsBody"></div>
+        </div>
+
+        <!-- DONUT -->
+        <div class="donut-card">
+            <div class="cc-head">
+                <div class="cc-left">
+                    <div class="cc-title">All Expenses</div>
+                    <div class="cc-sub">Income vs expense split</div>
+                </div>
+                <span class="cc-pill">Donut</span>
+            </div>
+            <div class="donut-wrap">
+                <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="donut-legend">
+                <div class="dl-row">
+                    <div class="dl-left"><div class="dl-dot" style="background:var(--green)"></div>Income</div>
+                    <div class="dl-val" id="legendInc" style="color:var(--green)">₹0</div>
+                </div>
+                <div class="dl-row">
+                    <div class="dl-left"><div class="dl-dot" style="background:var(--red)"></div>Expenses</div>
+                    <div class="dl-val" id="legendExp" style="color:var(--red)">₹0</div>
+                </div>
+                <div class="dl-row">
+                    <div class="dl-left"><div class="dl-dot" style="background:var(--purple)"></div>Savings</div>
+                    <div class="dl-val" id="legendSav" style="color:var(--purple)">₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK STATS + CATEGORY BARS -->
+        <div class="stats-card">
+            <div class="sc-title">Quick Stats</div>
+
+            <div class="qs-grid">
+                <div class="qs-tile">
+                    <div class="qs-label">Avg / Txn</div>
+                    <div class="qs-value green" id="qsAvg">₹0</div>
+                </div>
+                <div class="qs-tile">
+                    <div class="qs-label">Largest</div>
+                    <div class="qs-value gold" id="qsMax">₹0</div>
+                </div>
+                <div class="qs-tile">
+                    <div class="qs-label">This Month</div>
+                    <div class="qs-value red" id="qsMonth">₹0</div>
+                </div>
+                <div class="qs-tile">
+                    <div class="qs-label">Savings Rate</div>
+                    <div class="qs-value purple" id="qsSavRate">0%</div>
+                </div>
+            </div>
+
+            <div class="cat-bars">
+                <div class="cat-bar-row">
+                    <div class="cat-bar-top">
+                        <span class="cat-bar-label"><span class="cat-bar-dot" style="background:var(--gold)"></span>Food</span>
+                        <span class="cat-bar-pct" id="catFoodPct" style="color:var(--gold)">0%</span>
+                    </div>
+                    <div class="cat-track"><div class="cat-fill" id="catFoodBar" style="background:var(--gold);width:0%"></div></div>
+                </div>
+                <div class="cat-bar-row">
+                    <div class="cat-bar-top">
+                        <span class="cat-bar-label"><span class="cat-bar-dot" style="background:var(--blue)"></span>Travel</span>
+                        <span class="cat-bar-pct" id="catTravelPct" style="color:var(--blue)">0%</span>
+                    </div>
+                    <div class="cat-track"><div class="cat-fill" id="catTravelBar" style="background:var(--blue);width:0%"></div></div>
+                </div>
+                <div class="cat-bar-row">
+                    <div class="cat-bar-top">
+                        <span class="cat-bar-label"><span class="cat-bar-dot" style="background:var(--red)"></span>Bills</span>
+                        <span class="cat-bar-pct" id="catBillsPct" style="color:var(--red)">0%</span>
+                    </div>
+                    <div class="cat-track"><div class="cat-fill" id="catBillsBar" style="background:var(--red);width:0%"></div></div>
+                </div>
+                <div class="cat-bar-row">
+                    <div class="cat-bar-top">
+                        <span class="cat-bar-label"><span class="cat-bar-dot" style="background:var(--pink)"></span>Shopping</span>
+                        <span class="cat-bar-pct" id="catShopPct" style="color:var(--pink)">0%</span>
+                    </div>
+                    <div class="cat-track"><div class="cat-fill" id="catShopBar" style="background:var(--pink);width:0%"></div></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /.bottom-bento -->
+
+</div><!-- /.dash -->
+</main>
+</div>
+
+<!-- INCOME MODAL -->
+<div id="uiInc" class="modal-backdrop hidden">
+    <div class="modal-card">
+        <div class="modal-top">
+            <div class="modal-icon mi-g"><i class="fas fa-plus"></i></div>
+            <div><h3>Add Income</h3><p>Record a new deposit</p></div>
+            <button class="modal-close" onclick="uiToggle('uiInc')">×</button>
+        </div>
+        <div class="modal-div"></div>
+        <form id="nexusIncForm">
+            <div class="modal-field">
+                <label class="modal-label">Amount</label>
+                <input class="modal-input" type="number" id="nexusIncAmt" placeholder="0.00" min="1" required>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">Date</label>
+                <input class="modal-input" type="date" id="nexusIncDate" required>
+            </div>
+            <button type="submit" class="modal-submit green"><i class="fas fa-check"></i>&nbsp; Confirm Income</button>
+            <button type="button" class="modal-cancel" onclick="uiToggle('uiInc')">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div id="uiExp" class="modal-backdrop hidden">
+    <div class="modal-card">
+        <div class="modal-top">
+            <div class="modal-icon mi-r"><i class="fas fa-minus"></i></div>
+            <div><h3>Record Expense</h3><p>Log a new debit</p></div>
+            <button class="modal-close" onclick="uiToggle('uiExp')">×</button>
+        </div>
+        <div class="modal-div"></div>
+        <form id="nexusExpForm">
+            <div class="modal-field">
+                <label class="modal-label">Category</label>
+                <select class="modal-select" id="nexusExpCat">
+                    <option value="Food">🍔 Food</option>
+                    <option value="Travel">✈️ Travel</option>
+                    <option value="Bills">🧾 Bills</option>
+                    <option value="Shopping">🛍️ Shopping</option>
+                </select>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">Amount</label>
+                <input class="modal-input" type="number" id="nexusExpAmt" placeholder="0.00" min="1" required>
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">Date</label>
+                <input class="modal-input" type="date" id="nexusExpDate" required>
+            </div>
+            <button type="submit" class="modal-submit red"><i class="fas fa-check"></i>&nbsp; Confirm Expense</button>
+            <button type="button" class="modal-cancel" onclick="uiToggle('uiExp')">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const d = new Date();
+document.getElementById('headerDate').textContent =
+    'Real-time sync · ' + d.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+function uiToggle(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden');
+}
+document.querySelectorAll('.modal-backdrop').forEach(el => {
+    el.addEventListener('click', e => { if (e.target === el) el.classList.add('hidden'); });
+});
+
+function patchRenderUI() {
+    if (!window.renderUI) { setTimeout(patchRenderUI, 80); return; }
+    const orig = window.renderUI;
+    window.renderUI = function() {
+        orig();
+        // Balance card elements are dashboard-only (not set by script.js renderUI/updateExtras)
+        // Quick Stats (qsAvg, qsMax, qsMonth, qsSavRate) and category bars are handled
+        // correctly by script.js's updateExtras() — do NOT duplicate them here.
+        const txns = window.txns || [];
+        let inc = 0, exp = 0;
+        txns.forEach(t => {
+            const val = Number(t.amount) || 0;
+            t.type === 'income' ? (inc += val) : (exp += val);
+        });
+
+        const sym      = (window.getCurrency && window.getCurrency()) || '₹';
+        const bal      = inc - exp;
+        const spendPct = inc > 0 ? Math.min(Math.round((exp / inc) * 100), 100) : 0;
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+        set('bcBalance',  sym + bal.toLocaleString('en-IN'));
+        set('bcInc',      sym + inc.toLocaleString('en-IN'));
+        set('bcExp',      sym + exp.toLocaleString('en-IN'));
+        set('bcCount',    txns.length);
+        set('bcSpendPct', spendPct + '%');
+        set('legendInc',  sym + inc.toLocaleString('en-IN'));
+        set('legendExp',  sym + exp.toLocaleString('en-IN'));
+        set('legendSav',  sym + Math.max(0, bal).toLocaleString('en-IN'));
+
+        const fill  = document.getElementById('bcSpendFill');
+        const badge = document.getElementById('bcBadge');
+        if (fill) fill.style.width = spendPct + '%';
+        if (badge) {
+            badge.innerHTML = spendPct > 80
+                ? '<i class="fas fa-exclamation-circle" style="font-size:7px"></i> High Spend Alert'
+                : '<i class="fas fa-circle" style="font-size:7px"></i> Active Account';
+            badge.className = 'bc-badge ' + (spendPct > 80 ? 'warn' : 'ok');
+        }
+    };
+}
+patchRenderUI();
+</script>
+
+<!-- GOAL MODAL -->
+<div id="goalModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="width:460px">
+        <div class="modal-top">
+            <div class="modal-icon" style="background:rgba(167,139,250,0.12);color:var(--purple)"><i class="fas fa-bullseye"></i></div>
+            <div><h3 id="goalModalTitle">Add New Goal</h3><p>Set a savings target to track</p></div>
+            <button class="modal-close" onclick="document.getElementById('goalModal').classList.add('hidden')">×</button>
+        </div>
+        <div class="modal-div"></div>
+        <input type="hidden" id="goalId">
+        <div class="modal-field">
+            <label class="modal-label">Goal Name</label>
+            <input class="modal-input" type="text" id="goalName" placeholder="e.g. Emergency Fund, New Laptop…" maxlength="60">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="modal-field">
+                <label class="modal-label">Target Amount</label>
+                <input class="modal-input" type="number" id="goalTarget" placeholder="e.g. 50000" min="1">
+            </div>
+            <div class="modal-field">
+                <label class="modal-label">Already Saved</label>
+                <input class="modal-input" type="number" id="goalSaved" placeholder="0" min="0">
+            </div>
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Deadline (optional)</label>
+            <input class="modal-input" type="text" id="goalDeadline" placeholder="e.g. Dec 2026">
+        </div>
+        <div class="modal-field">
+            <label class="modal-label">Colour</label>
+            <div class="gm-color-row">
+                <div id="goalColorSwatches" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+            </div>
+            <input type="hidden" id="goalColor">
+        </div>
+        <button class="modal-submit" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);color:white;box-shadow:0 4px 20px rgba(124,58,237,0.3)" onclick="submitGoalForm()">
+            <i class="fas fa-check"></i>&nbsp; Save Goal
+        </button>
+        <button class="modal-cancel" onclick="document.getElementById('goalModal').classList.add('hidden')">Cancel</button>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

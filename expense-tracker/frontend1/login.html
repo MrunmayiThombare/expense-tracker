@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Nexus</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
+
+        .google-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.05);
+            color: #f1f0f8;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 6px;
+        }
+        .google-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.22);
+            transform: translateY(-1px);
+        }
+        .google-btn svg {
+            width: 20px; height: 20px; flex-shrink: 0;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+        }
+        .divider span {
+            font-size: 12px;
+            color: rgba(255,255,255,0.35);
+            font-weight: 500;
+        }
+
+        #errorMsg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 10px;
+            text-align: center;
+            min-height: 18px;
+        }
+
+        /* Larger text in auth card */
+        .auth-card h2 { font-size: 26px !important; }
+        .auth-card p  { font-size: 15px !important; }
+        .auth-card .input-group input { font-size: 15px !important; }
+        .auth-card .primary-btn { font-size: 15px !important; font-weight: 700 !important; }
+    </style>
+</head>
+<body class="auth-page" data-theme="dark">
+    <div class="mesh-gradient"></div>
+    <button id="themeToggle" class="theme-float"><i class="fas fa-sun"></i></button>
+
+    <div class="glass auth-card">
+        <div class="logo-circle"><i class="fas fa-bolt"></i></div>
+        <h2 id="authTitle">Nexus Finance</h2>
+        <p>Enter your credentials to sync</p>
+
+        <!-- GOOGLE SIGN IN -->
+        <button class="google-btn" id="googleSignInBtn">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/>
+                <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.7 8.4 6.3 14.7z"/>
+                <path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.4 35.5 26.8 36 24 36c-5.2 0-9.6-3.3-11.2-8L6.1 33.5C9.4 39.4 16.2 44 24 44z"/>
+                <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l.1-.1 6.2 5.2c-.4.4 6.5-4.7 6.5-14.6 0-1.2-.1-2.4-.4-3.5z"/>
+            </svg>
+            Continue with Google
+        </button>
+
+        <div class="divider"><span>or continue with email</span></div>
+
+        <form id="authForm">
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" placeholder="Email Address" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="Password" required>
+            </div>
+            <button type="submit" id="authBtn" class="primary-btn">SIGN IN</button>
+        </form>
+
+        <p style="margin-top:18px; font-size:14px;">
+            <span id="toggleMsg">Need an account?</span>
+            <a href="#" id="toggleAuth" style="color:var(--accent); text-decoration:none; font-weight:600;"> Create Account</a>
+        </p>
+        <div id="errorMsg"></div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Theme
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.onclick = () => {
+            const current = document.body.getAttribute('data-theme');
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', target);
+            localStorage.setItem('nexus-theme', target);
+            themeBtn.innerHTML = target === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        };
+        const saved = localStorage.getItem('nexus-theme') || 'dark';
+        document.body.setAttribute('data-theme', saved);
+        themeBtn.innerHTML = saved === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+
+        let isLogin = true;
+        const toggleBtn = document.getElementById('toggleAuth');
+        toggleBtn.onclick = (e) => {
+            e.preventDefault();
+            isLogin = !isLogin;
+            document.getElementById('authTitle').innerText = isLogin ? "Nexus Finance" : "Join the Grid";
+            document.getElementById('authBtn').innerText = isLogin ? "SIGN IN" : "REGISTER";
+            document.getElementById('toggleMsg').innerText = isLogin ? "Need an account?" : "Already have one?";
+            toggleBtn.innerText = isLogin ? " Create Account" : " Back to Login";
+        };
+
+        // Email/Password Auth
+        document.getElementById('authForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('errorMsg');
+            errEl.textContent = '';
+            try {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                if (isLogin) await firebase.auth().signInWithEmailAndPassword(email, password);
+                else await firebase.auth().createUserWithEmailAndPassword(email, password);
+                window.location.href = "index.html";
+            } catch (err) {
+                errEl.textContent = err.message;
+            }
+        };
+
+        // Google Sign-In
+        document.getElementById('googleSignInBtn').onclick = async () => {
+            const errEl = document.getElementById('errorMsg');
+            errEl.textContent = '';
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                await firebase.auth().signInWithPopup(provider);
+                window.location.href = "index.html";
+            } catch (err) {
+                errEl.textContent = err.message;
+            }
+        };
+    </script>
+</body>
+</html>

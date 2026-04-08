@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Profile</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ── PAGE SHELL ── */
+.profile-page { max-width: 960px; margin: 0 auto; padding-bottom: 60px; }
+
+/* PAGE HEADER */
+.page-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 32px; padding-bottom: 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.page-header-left h1 { font-family:'Syne',sans-serif; font-size:32px; font-weight:800; letter-spacing:-0.5px; margin-bottom:5px; }
+.page-header-left p  { color:rgba(255,255,255,0.45); font-size:16px; }
+.page-breadcrumb { font-size:13px; color:rgba(255,255,255,0.3); display:flex; align-items:center; gap:6px; }
+.page-breadcrumb a  { color:rgba(255,255,255,0.35); text-decoration:none; }
+.page-breadcrumb a:hover { color:#a855f7; }
+.page-breadcrumb i { font-size:8px; }
+
+/* ── HERO CARD ── */
+.profile-hero-card {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 22px; padding: 32px 36px;
+  margin-bottom: 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 28px;
+  flex-wrap: wrap;
+  position: relative; overflow: hidden;
+  animation: fadeInUp 0.4s ease both;
+}
+.profile-hero-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 80% at -10% 50%, rgba(168,85,247,0.1) 0, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-left { display:flex; align-items:center; gap:22px; position:relative; }
+
+/* Avatar */
+.avatar-wrap { position:relative; flex-shrink:0; }
+.avatar-circle {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(168,85,247,0.35) 0%, rgba(16,185,129,0.2) 100%);
+  border: 2px solid rgba(168,85,247,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; color: rgba(255,255,255,0.9);
+  box-shadow: 0 0 30px rgba(168,85,247,0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.avatar-badge {
+  position: absolute; bottom: 2px; right: 2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #10b981;
+  border: 2px solid rgba(7,7,14,0.9);
+  box-shadow: 0 0 8px rgba(16,185,129,0.6);
+}
+
+.hero-info h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-bottom:4px; }
+.hero-info .hero-email { color:rgba(255,255,255,0.45); font-size:13.5px; margin-bottom:8px; }
+.hero-tags { display:flex; gap:8px; flex-wrap:wrap; }
+.hero-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; border-radius:99px;
+  font-size:11px; font-weight:500;
+  background:rgba(168,85,247,0.1); color:rgba(168,85,247,0.9);
+  border:1px solid rgba(168,85,247,0.2);
+}
+.hero-tag.green { background:rgba(16,185,129,0.1); color:rgba(16,185,129,0.9); border-color:rgba(16,185,129,0.2); }
+
+.hero-right { display:flex; gap:10px; flex-wrap:wrap; }
+
+.btn-edit {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 20px; border-radius:11px; border:none;
+  background:linear-gradient(135deg,#a855f7,#7c3aed);
+  color:white; font-size:13px; font-weight:600; cursor:pointer;
+  box-shadow:0 4px 16px rgba(168,85,247,0.35);
+  transition:all 0.2s;
+}
+.btn-edit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(168,85,247,0.45); }
+.btn-export {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 20px; border-radius:11px;
+  border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05);
+  color:rgba(255,255,255,0.75); font-size:13px; font-weight:500; cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-export:hover { border-color:rgba(16,185,129,0.4); color:#10b981; background:rgba(16,185,129,0.06); transform:translateY(-2px); }
+
+.action-item[href="settings.html"] .action-text h4 {
+  color: white;
+}
+
+/* ── STATS STRIP ── */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+  margin-bottom: 22px;
+  animation: fadeInUp 0.4s 0.08s ease both;
+}
+.stat-tile {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px; padding: 20px 22px;
+  transition: all 0.2s;
+}
+.stat-tile:hover { border-color:rgba(168,85,247,0.2); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+.stat-tile .st-label { font-size:11.5px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.stat-tile .st-label i { font-size:10px; }
+.stat-tile .st-value { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+.stat-tile .st-sub  { font-size:11px; color:rgba(255,255,255,0.35); margin-top:4px; }
+.st-purple .st-value { color:#a855f7; }
+.st-green  .st-value { color:#10b981; }
+.st-red    .st-value { color:#ef4444; }
+.st-white  .st-value { color:#fff; }
+
+/* ── TWO COLUMN ── */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:22px; animation:fadeInUp 0.4s 0.16s ease both; }
+
+/* ── SECTION CARDS ── */
+.p-card {
+  background:rgba(255,255,255,0.025);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:20px; overflow:hidden;
+  transition:border-color 0.2s;
+}
+.p-card:hover { border-color:rgba(168,85,247,0.15); }
+.p-card-header {
+  display:flex; align-items:center; gap:12px;
+  padding:18px 22px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.p-card-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.pci-purple { background:rgba(168,85,247,0.15); color:#a855f7; }
+.pci-green  { background:rgba(16,185,129,0.15);  color:#10b981; }
+.pci-blue   { background:rgba(59,130,246,0.15);  color:#3b82f6; }
+.pci-red    { background:rgba(239,68,68,0.15);   color:#ef4444; }
+.p-card-header-text h3 { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; margin-bottom:2px; }
+.p-card-header-text p  { font-size:13px; color:rgba(255,255,255,0.38); }
+.p-card-body { padding:20px 22px; }
+
+/* Info rows */
+.info-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:11px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:13.5px;
+}
+.info-row:last-child { border-bottom:none; padding-bottom:0; }
+.info-row:first-child { padding-top:0; }
+.ir-key { color:rgba(255,255,255,0.45); font-size:12.5px; }
+.ir-val { color:rgba(255,255,255,0.88); font-weight:500; }
+
+/* Spending bar */
+.spend-bar-wrap { margin-top:8px; }
+.spend-bar-labels { display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,255,255,0.4); margin-bottom:8px; }
+.spend-track {
+  height:10px; background:rgba(255,255,255,0.07); border-radius:99px; overflow:hidden;
+}
+.spend-fill {
+  height:100%; border-radius:99px;
+  background:linear-gradient(90deg,#a855f7,#10b981);
+  box-shadow:0 0 12px rgba(168,85,247,0.5);
+  transition:width 0.8s cubic-bezier(0.16,1,0.3,1);
+  width:0%;
+}
+.spend-insight { font-size:12px; color:rgba(255,255,255,0.38); margin-top:10px; }
+
+/* Category mini-bars */
+.cat-list { display:flex; flex-direction:column; gap:12px; }
+.cat-item { }
+.cat-item-top { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; }
+.cat-name { display:flex; align-items:center; gap:7px; color:rgba(255,255,255,0.7); }
+.cat-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.cat-amt { color:rgba(255,255,255,0.5); }
+.cat-track { height:5px; background:rgba(255,255,255,0.06); border-radius:99px; overflow:hidden; }
+.cat-fill  { height:100%; border-radius:99px; transition:width 0.7s cubic-bezier(0.16,1,0.3,1); }
+
+/* Account actions */
+.action-list { display:flex; flex-direction:column; gap:10px; }
+.action-item {
+  display:flex; align-items:center; gap:14px;
+  padding:13px 16px; border-radius:13px; cursor:pointer;
+  border:1px solid rgba(255,255,255,0.06);
+  background:rgba(255,255,255,0.025);
+  transition:all 0.2s;
+  text-decoration:none;
+}
+.action-item:hover { background:rgba(255,255,255,0.05); border-color:rgba(168,85,247,0.2); transform:translateX(4px); }
+.action-item.danger:hover { background:rgba(239,68,68,0.07); border-color:rgba(239,68,68,0.2); }
+.action-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.action-text h4 { font-size:13.5px; font-weight:600; margin-bottom:2px; }
+.action-text p  { font-size:11.5px; color:rgba(255,255,255,0.38); }
+.action-item .action-arrow { margin-left:auto; color:rgba(255,255,255,0.2); font-size:11px; }
+.action-item:hover .action-arrow { color:rgba(168,85,247,0.7); }
+.action-item.danger:hover .action-arrow { color:rgba(239,68,68,0.5); }
+
+/* ── EDIT MODAL ── */
+.modal-backdrop {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.65);
+  backdrop-filter:blur(8px);
+  display:none; align-items:center; justify-content:center;
+  z-index:4000;
+}
+.modal-backdrop.open { display:flex; }
+.modal-card {
+  width:460px; max-width:calc(100vw - 32px);
+  background:rgba(14,14,24,0.98);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:22px; padding:32px;
+  box-shadow:0 24px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+  animation:popIn 0.25s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes popIn { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+.modal-top h3 { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; }
+.modal-close { width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.5); cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+.modal-close:hover { background:rgba(239,68,68,0.15); color:#ef4444; }
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.modal-field { display:flex; flex-direction:column; gap:6px; }
+.modal-field.full { grid-column:1/-1; }
+.modal-field label { font-size:11.5px; font-weight:600; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:0.5px; }
+.modal-field input,
+.modal-field select {
+  padding:11px 14px; border-radius:11px;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.05);
+  color:#fff; font-size:14px; outline:none;
+  transition:all 0.18s;
+}
+.modal-field input::placeholder { color:rgba(255,255,255,0.25); }
+.modal-field input:focus,
+.modal-field select:focus { border-color:#a855f7; box-shadow:0 0 0 3px rgba(168,85,247,0.15); }
+.modal-field input:disabled { opacity:0.45; cursor:not-allowed; }
+.modal-field select option { background:#1a1a2e; }
+.modal-actions { display:flex; gap:10px; margin-top:22px; }
+.btn-save {
+  flex:1; padding:12px; border-radius:12px; border:none;
+  background:linear-gradient(135deg,#a855f7,#7c3aed);
+  color:white; font-size:14px; font-weight:700; cursor:pointer;
+  box-shadow:0 4px 16px rgba(168,85,247,0.35); transition:all 0.2s;
+}
+.btn-save:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(168,85,247,0.45); }
+.btn-cancel { padding:12px 24px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:rgba(255,255,255,0.5); font-size:14px; cursor:pointer; transition:all 0.18s; }
+.btn-cancel:hover { border-color:rgba(255,255,255,0.25); color:#fff; }
+
+/* Toast */
+.toast { position:fixed; bottom:28px; right:28px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.25); color:#10b981; padding:12px 20px; border-radius:12px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:8px; backdrop-filter:blur(16px); opacity:0; pointer-events:none; transition:opacity 0.3s,transform 0.3s; transform:translateY(10px); z-index:600; }
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* Animations */
+@keyframes fadeInUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.profile-hero-card { animation:fadeInUp 0.4s 0.02s ease both; }
+.stats-strip       { animation:fadeInUp 0.4s 0.08s ease both; }
+.two-col           { animation:fadeInUp 0.4s 0.14s ease both; }
+.bottom-row        { animation:fadeInUp 0.4s 0.20s ease both; }
+
+@media(max-width:760px){
+  .stats-strip{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  .modal-grid{grid-template-columns:1fr}
+  .profile-hero-card{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body data-page="profile">
+<div class="mesh-gradient"></div>
+
+<nav class="h-navbar">
+  <a href="home.html" class="hn-logo">
+    <div class="hn-bolt"><i class="fas fa-bolt" style="color:white"></i></div>
+    Nexus
+  </a>
+  <ul class="hn-links">
+    <li><a href="home.html"><i class="fas fa-home"></i> Home</a></li>
+    <li><a href="index.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+    <li><a href="transactions.html"><i class="fas fa-list"></i> Transactions</a></li>
+    <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+    <li><a href="profile.html" class="active"><i class="fas fa-user"></i> Profile</a></li>
+  </ul>
+  <div class="hn-right"></div>
+</nav>
+
+<div class="app-shell">
+<main class="content">
+<div class="profile-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Profile</h1>
+      <p>View and manage your account details</p>
+    </div>
+    <div class="page-breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Profile</span>
+    </div>
+  </div>
+
+  <!-- HERO CARD -->
+  <div class="profile-hero-card">
+    <div class="hero-left">
+      <div class="avatar-wrap">
+        <div class="avatar-circle"><i class="fas fa-user"></i></div>
+        <div class="avatar-badge"></div>
+      </div>
+      <div class="hero-info">
+        <h2 id="userName">Loading…</h2>
+        <div class="hero-email" id="userEmail"></div>
+        <div class="hero-tags">
+          <span class="hero-tag"><i class="fas fa-bolt"></i> Active Account</span>
+          <span class="hero-tag green" id="memberTag"><i class="fas fa-calendar-alt"></i> Member</span>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stat-tile st-purple">
+      <div class="st-label"><i class="fas fa-wallet"></i> Balance</div>
+      <div class="st-value" id="profileBalance">₹0</div>
+      <div class="st-sub">Net worth</div>
+    </div>
+    <div class="stat-tile st-green">
+      <div class="st-label"><i class="fas fa-arrow-up"></i> Total Income</div>
+      <div class="st-value" id="profileIncome">₹0</div>
+      <div class="st-sub">All time</div>
+    </div>
+    <div class="stat-tile st-red">
+      <div class="st-label"><i class="fas fa-arrow-down"></i> Total Expense</div>
+      <div class="st-value" id="profileExpense">₹0</div>
+      <div class="st-sub">All time</div>
+    </div>
+    <div class="stat-tile st-white">
+      <div class="st-label"><i class="fas fa-exchange-alt"></i> Transactions</div>
+      <div class="st-value" id="totalTxns">0</div>
+      <div class="st-sub">Records logged</div>
+    </div>
+  </div>
+
+  <!-- TWO COLUMN -->
+  <div class="two-col">
+
+    <!-- Account Details -->
+    <div class="p-card">
+      <div class="p-card-header">
+        <div class="p-card-icon pci-blue"><i class="fas fa-id-card"></i></div>
+        <div class="p-card-header-text">
+          <h3>Account Details</h3>
+          <p>Your personal information</p>
+        </div>
+      </div>
+      <div class="p-card-body">
+        <div class="info-row">
+          <span class="ir-key">Display Name</span>
+          <span class="ir-val" id="detailName">—</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Email Address</span>
+          <span class="ir-val" id="detailEmail">—</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Phone</span>
+          <span class="ir-val" id="detailPhone">—</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Member Since</span>
+          <span class="ir-val" id="detailSince">—</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Last Login</span>
+          <span class="ir-val" id="detailLogin">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spending Overview -->
+    <div class="p-card">
+      <div class="p-card-header">
+        <div class="p-card-icon pci-purple"><i class="fas fa-chart-pie"></i></div>
+        <div class="p-card-header-text">
+          <h3>Spending Overview</h3>
+          <p>Income vs expense ratio</p>
+        </div>
+      </div>
+      <div class="p-card-body">
+        <div class="spend-bar-wrap">
+          <div class="spend-bar-labels">
+            <span>Spent</span>
+            <span id="spendPct">0%</span>
+          </div>
+          <div class="spend-track">
+            <div class="spend-fill" id="spendBar"></div>
+          </div>
+          <div class="spend-insight" id="spendText">Loading your spending data…</div>
+        </div>
+
+        
+      </div>
+    </div>
+
+  </div><!-- /.two-col -->
+
+  <!-- BOTTOM ROW -->
+  <div class="two-col bottom-row">
+
+    <!-- Quick Actions -->
+    <div class="p-card">
+      <div class="p-card-header">
+        <div class="p-card-icon pci-green"><i class="fas fa-bolt"></i></div>
+        <div class="p-card-header-text">
+          <h3>Quick Actions</h3>
+          <p>Manage your account</p>
+        </div>
+      </div>
+      <div class="p-card-body">
+        <div class="action-list">
+          <div class="action-item" onclick="openEdit()">
+            <div class="action-icon" style="background:rgba(168,85,247,0.12);color:#a855f7"><i class="fas fa-pen"></i></div>
+            <div class="action-text">
+              <h4>Edit Profile</h4>
+              <p>Update name, phone, and preferences</p>
+            </div>
+            <i class="fas fa-chevron-right action-arrow"></i>
+          </div>
+          <div class="action-item" onclick="exportData()">
+            <div class="action-icon" style="background:rgba(16,185,129,0.12);color:#10b981"><i class="fas fa-download"></i></div>
+            <div class="action-text">
+              <h4>Export Data</h4>
+              <p>Download all transactions as Pdf</p>
+            </div>
+            <i class="fas fa-chevron-right action-arrow"></i>
+          </div>
+          <a class="action-item" href="settings.html">
+            <div class="action-icon" style="background:rgba(59,130,246,0.12);color:#3b82f6"><i class="fas fa-cog"></i></div>
+            <div class="action-text">
+              <h4>Settings</h4>
+              <p>Notifications, currency, appearance</p>
+            </div>
+            <i class="fas fa-chevron-right action-arrow"></i>
+          </a>
+          <div class="action-item danger" onclick="handleLogout()">
+            <div class="action-icon" style="background:rgba(239,68,68,0.12);color:#f38f8f"><i class="fas fa-sign-out-alt"></i></div>
+            <div class="action-text">
+              <h4>Sign Out</h4>
+              <p>Log out of your Nexus account</p>
+            </div>
+            <i class="fas fa-chevron-right action-arrow"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security -->
+    <div class="p-card">
+      <div class="p-card-header">
+        <div class="p-card-icon pci-red"><i class="fas fa-shield-alt"></i></div>
+        <div class="p-card-header-text">
+          <h3>Security</h3>
+          <p>Account safety overview</p>
+        </div>
+      </div>
+      <div class="p-card-body">
+        <div class="info-row">
+          <span class="ir-key">Authentication</span>
+          <span class="ir-val" style="color:#10b981;display:flex;align-items:center;gap:6px;"><i class="fas fa-check-circle" style="font-size:12px"></i> Email &amp; Password</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Account Status</span>
+          <span class="ir-val" style="color:#10b981;display:flex;align-items:center;gap:6px;"><i class="fas fa-circle" style="font-size:7px"></i> Active</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Email Verified</span>
+          <span class="ir-val" id="emailVerified" style="color:#10b981;display:flex;align-items:center;gap:6px;"><i class="fas fa-check-circle" style="font-size:12px"></i> Verified</span>
+        </div>
+        <div class="info-row">
+          <span class="ir-key">Data Backup</span>
+          <span class="ir-val" style="color:#10b981;display:flex;align-items:center;gap:6px;"><i class="fas fa-cloud" style="font-size:12px"></i> Firebase</span>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.12);border-radius:12px;font-size:12px;color:rgba(255,255,255,0.5);line-height:1.6;">
+          <i class="fas fa-lock" style="color:#10b981;margin-right:6px"></i>
+          Your financial data is securely stored in Firebase and protected by Google Cloud infrastructure.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.two-col bottom-row -->
+
+</div><!-- /.profile-page -->
+</main>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3>Edit Profile</h3>
+      <button class="modal-close" onclick="closeEdit()">×</button>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field">
+        <label>Full Name</label>
+        <input type="text" id="editName" placeholder="Your name">
+      </div>
+      <div class="modal-field">
+        <label>Phone Number</label>
+        <input type="text" id="editPhone" placeholder="+91 98765 43210">
+      </div>
+      <div class="modal-field full">
+        <label>Email Address</label>
+        <input type="email" id="editEmail" disabled>
+      </div>
+      <div class="modal-field">
+        <label>Currency</label>
+        <select id="editCurrency">
+          <option value="₹">₹ INR — Indian Rupee</option>
+          <option value="$">$ USD — US Dollar</option>
+          <option value="€">€ EUR — Euro</option>
+          <option value="£">£ GBP — British Pound</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Monthly Budget</label>
+        <input type="number" id="editBudget" placeholder="e.g. 20000">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveProfile()"><i class="fas fa-check"></i> Save Changes</button>
+      <button class="btn-cancel" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">Saved!</span>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<script src="script.js"></script>
+
+<script>
+let currentUser;
+let profileData = {};
+
+auth.onAuthStateChanged(async user => {
+  if (!user) { window.location.href = "login.html"; return; }
+  currentUser = user;
+
+  // Hero
+  const name = user.displayName || "Nexus User";
+  document.getElementById("userName").innerText = name;
+  document.getElementById("userEmail").innerText = user.email;
+  document.getElementById("detailName").innerText = name;
+  document.getElementById("detailEmail").innerText = user.email;
+
+  const since = new Date(user.metadata.creationTime);
+  const login = new Date(user.metadata.lastSignInTime);
+  document.getElementById("detailSince").innerText = since.toLocaleDateString("en-IN",{year:"numeric",month:"long",day:"numeric"});
+  document.getElementById("detailLogin").innerText = login.toLocaleDateString("en-IN",{year:"numeric",month:"short",day:"numeric"});
+  document.getElementById("memberTag").innerHTML = `<i class="fas fa-calendar-alt"></i> Since ${since.getFullYear()}`;
+
+  if (user.emailVerified === false) {
+    document.getElementById("emailVerified").innerHTML = '<i class="fas fa-times-circle" style="font-size:12px;color:#ef4444"></i> Not Verified';
+    document.getElementById("emailVerified").style.color = "#ef4444";
+  }
+
+  const doc = await db.collection("users").doc(user.uid).get();
+  if (doc.exists) {
+    profileData = doc.data();
+    document.getElementById("detailPhone").innerText = profileData.phone || "—";
+  }
+
+  db.collection("ledger").where("uid","==",user.uid).get().then(snapshot => {
+    let income = 0, expense = 0;
+    snapshot.forEach(d => {
+      const data = d.data();
+      if (data.type === "income") income += data.amount;
+      else expense += data.amount;
+    });
+    const sym = getCurrency();
+    document.getElementById("profileIncome").innerText  = sym + income.toLocaleString("en-IN");
+    document.getElementById("profileExpense").innerText = sym + expense.toLocaleString("en-IN");
+    document.getElementById("profileBalance").innerText = sym + (income - expense).toLocaleString("en-IN");
+    document.getElementById("totalTxns").innerText = snapshot.size;
+
+    const pct = income === 0 ? 0 : Math.min((expense / income) * 100, 100);
+    document.getElementById("spendBar").style.width = pct + "%";
+    document.getElementById("spendPct").innerText = pct.toFixed(1) + "%";
+    document.getElementById("spendText").innerText =
+      pct < 50  ? `Great job! You've spent only ${pct.toFixed(1)}% of your income.` :
+      pct < 80  ? `You've used ${pct.toFixed(1)}% of your income — keep an eye on it.` :
+                  `High spend alert: ${pct.toFixed(1)}% of income used. Consider reviewing expenses.`;
+  });
+});
+
+function openEdit() {
+  document.getElementById("editModal").classList.add("open");
+  document.getElementById("editName").value  = currentUser.displayName || "";
+  document.getElementById("editEmail").value = currentUser.email;
+  document.getElementById("editPhone").value = profileData.phone || "";
+  document.getElementById("editCurrency").value = profileData.currency || "₹";
+  document.getElementById("editBudget").value   = profileData.budget  || "";
+}
+
+function closeEdit() { document.getElementById("editModal").classList.remove("open"); }
+
+function saveProfile() {
+  const name     = document.getElementById("editName").value;
+  const phone    = document.getElementById("editPhone").value;
+  const currency = document.getElementById("editCurrency").value;
+  const budget   = document.getElementById("editBudget").value;
+  currentUser.updateProfile({ displayName: name });
+  db.collection("users").doc(currentUser.uid).set({ phone, currency, budget }, { merge: true }).then(() => {
+    document.getElementById("userName").innerText  = name;
+    document.getElementById("detailName").innerText = name;
+    document.getElementById("detailPhone").innerText = phone || "—";
+    closeEdit();
+    showToast("Profile updated successfully");
+  });
+}
+
+function exportData() {
+  db.collection("ledger").where("uid","==",currentUser.uid).get().then(snapshot => {
+    let data = [];
+    snapshot.forEach(doc => data.push(doc.data()));
+    const blob = new Blob([JSON.stringify(data, null, 2)]);
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href = url; a.download = "nexus-data.json"; a.click();
+    showToast("Export started");
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toastMsg").textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// Close modal on backdrop click
+document.getElementById("editModal").addEventListener("click", e => {
+  if (e.target === document.getElementById("editModal")) closeEdit();
+});
+</script>
+</body>
+</html>
